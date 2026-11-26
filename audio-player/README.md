@@ -1,0 +1,48 @@
+# Audio Player Firmware
+
+Firmware binaries and changelog for the **Audio Player** device family.
+
+---
+
+## Hardware Variants
+
+Choose the folder matching your hardware revision (you can verify your model on the device web portal under `/info`):
+
+| Folder | Device Model | Description |
+| :--- | :--- | :--- |
+| **[`v0/`](v0/)** | **Audio Player V0** | 12V prototype hardware with onboard SHT40 sensor & RGB LED ([Documentation](https://andras3189.github.io/v1/en/devices/audio-player-v0/)) |
+| **[`v1/`](v1/)** | **Audio Player V1** | 5V PCB hardware with onboard SHT40 sensor & RGB LED ([Documentation](https://andras3189.github.io/v1/en/devices/audio-player-v1/)) |
+| **[`v1s/`](v1s/)** | **Audio Player V1 S** | 5V PCB hardware without SHT40 sensor ([Documentation](https://andras3189.github.io/v1/en/devices/audio-player-v1s/)) |
+
+---
+
+## Changelog
+
+### v1.2.0
+
+#### New Features
+- **MP3 Playback Support (`.mp3`):** In addition to WAV, MP3 files can now be played from internal flash storage (`playFile`) and remote HTTP/HTTPS URLs (`playHost`).
+- **Extended WAV Support (`.wav`):** Added support for 8-bit, 16-bit, 24-bit, and 32-bit integer PCM, as well as 32-bit IEEE float WAV files (mono and stereo), including extended headers and arbitrary RIFF metadata chunks.
+- **Pause & Resume (`pause` / `resume`):**
+  - The `<topic>/command/audio` topic now accepts `pause` and `resume` commands alongside `stop`.
+  - Added `"paused": true/false` to the `audio` object in `<topic>/status` JSON messages.
+- **Time-based Prebuffer Settings (`ms`):** Local file and URL stream prebuffer settings in the web portal are now configured in milliseconds (`ms`) instead of bytes (default: `500 ms` for local files, `2000 ms` for network streams).
+
+#### Fixes & Improvements
+- **Audio Fade & Volume:** Dynamic fade-in/fade-out scaling based on sample rate and channel count (synchronized across stereo channels); fixed volume decrement underflow and negative MQTT volume handling.
+- **HTTP & Buffering Reliability:** Enforced `206 Partial Content` validation on HTTP `Range` resume and fixed false stream read timeouts while the ring buffer is full.
+- **Telemetry Error Counters:** Replaced `audio_buf_errors` in `<topic>/telemetry` with separate `audio_in_errors` (download errors) and `audio_out_errors` (playback/decode errors) counters.
+- **File Storage Module:** Prevented concurrent file operations, guaranteed final status publication on upload completion (`remaining: 0`), and ensured proper stream closure on invalid `Content-Length`.
+
+#### Upgrade Notes & Rollback
+- Upload the `.bin` file for your hardware variant via the device web portal (`http://<DEVICE_IP>/update`).
+- After upgrading, verify the prebuffer values (`ms`) under *Audio Settings* on the `/settings` page.
+- If you need to revert for any reason, you can flash the **v1.1.0** `.bin` from your model's folder back at any time via `/update`.
+
+---
+
+### v1.1.0
+- Initial release:
+  - 10-sink priority WAV audio playback from internal LittleFS flash storage (`playFile`) and HTTP/HTTPS streams (`playHost`), with scheduled start (`startAt`).
+  - Onboard LittleFS file storage management (`upload`, `delete`, `list`) via MQTT.
+  - Wi-Fi (with AP setup mode and mesh roaming), MQTT (with SSL/TLS support), NTP time synchronization, SHT40 sensor telemetry (v0/v1), RGB status LED, and web configuration/OTA portal.
