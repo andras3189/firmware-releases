@@ -24,21 +24,21 @@ Choose the folder matching your hardware revision (you can verify your model on 
 - **High Precision Time Sync:** New *High Precision Time Sync* section on `/settings` (disabled by default). When enabled, the device measures the time from a single, preferably local NTP server every 10–60 seconds with outlier filtering, and scheduled playback (`startAt`) uses this time, so playback starts at the same moment on multiple devices. Its status is shown on `/info`, and `<topic>/telemetry` gets the `rtt` and `td` fields (ms) ([Documentation](https://andras3189.github.io/v1/en/modules/high-precision-time/)).
 - **Device Log Page (`/log`):** New **Log** menu item on the web portal showing the latest firmware messages with the device uptime, updated every second while the page is visible. The log level (`Error`, `Warning`, `Info`, `Debug`, default: `Info`) is selectable on the page and saved. The raw log is available as plain text at `/log/data`. The log is kept in memory: about 490 lines, lost on power loss ([Documentation](https://andras3189.github.io/v1/en/modules/settings/#device-log)).
 - **Automatic Firmware Rollback:** A firmware installed via `/update` becomes permanent only after it has run for 60 seconds with a working web portal. If the device crashes, freezes or loses power before that, it boots the previous firmware again ([Documentation](https://andras3189.github.io/v1/en/how-to/firmware-update/#automatic-rollback)).
-- **Wi-Fi Sleep Setting:** Wi-Fi modem power saving can be switched off under *WiFi Settings* on `/settings` (default: enabled); switching it off may reduce network latency.
-- **Optional NTP Servers:** NTP servers 2 and 3 are now optional; only server 1 is required.
-- **NTP Information on `/info`:** Shows the last successful built-in SNTP sync and the countdown to the next one.
+- **Wi-Fi Power Saving Setting:** Wi-Fi modem power saving can be switched off with *Wi-Fi Power Saving (Modem Sleep)* under *Wi-Fi Settings* on `/settings` (default: enabled); switching it off may reduce network latency ([Documentation](https://andras3189.github.io/v1/en/modules/wifi/#settings)).
+- **Optional NTP Servers:** *NTP Server 2* and *NTP Server 3* under *NTP Settings* on `/settings` are optional and empty by default; only *NTP Server 1* is required ([Documentation](https://andras3189.github.io/v1/en/modules/time/#settings)).
+- **NTP Information on `/info`:** The *NTP Information* section shows the last successful built-in SNTP sync and the countdown to the next one ([Documentation](https://andras3189.github.io/v1/en/modules/time/#web-ui-info-page)).
 
 #### Fixes & Improvements
 - **Audio Distortion on Loud Parts:** The audio was sent to the amplifier in left-justified format instead of I2S, so every sample arrived shifted by one bit: the signal was doubled and samples above half scale wrapped around, which distorted loud music and high volume. Playback is now clean up to full scale.
 - **Task Watchdog for Audio and File Storage:** A hung playback, download or file operation now restarts the device instead of leaving it silent.
 - **Audio State Races:** Fixed a `stop` command that could be overwritten by the running audio task, and state changes that could be lost between two quick commands.
 - **Download CPU Usage:** Download and upload loops now yield while waiting for data, so they no longer keep a CPU core busy.
-- **MQTT SSL Default:** Without a saved value, the device used SSL while the web portal showed it disabled; both now default to disabled.
-- **NTP Sync Interval:** A sync interval of `0` is no longer accepted (minimum: `1` minute).
-- **Log Noise:** NTP and sensor errors are logged only once until the connection or the reading recovers, and the WiFi/MQTT state changes are logged instead of LED colors.
+- **MQTT SSL Default:** Without a saved value, the web portal showed *Use SSL* checked while the device connected without SSL, so saving the settings switched SSL on unnoticed; both now default to disabled.
+- **Log Noise:** NTP and SHT40 sensor errors are logged only once until the connection or the reading recovers, and the Wi-Fi/MQTT state changes are logged instead of LED colors.
 
 #### Upgrade Notes & Rollback
 - Upload the `.bin` file for your hardware variant via the device web portal (`http://<DEVICE_IP>/update`), and do not unplug the device in the first minute after the update.
+- **NTP fallback servers:** If the NTP settings were never saved on the device, *NTP Server 2* and *NTP Server 3* are empty after upgrading (previously `time.nist.gov` and `time.cloudflare.com` were used). Enter them under *NTP Settings* on `/settings` if you want fallback servers.
 - **Volume:** Because of the audio format fix, the same volume setting is about **6 dB quieter** than before (the previous firmware doubled the signal). Raise the volume if needed: it now plays clean up to the maximum.
 - **Synchronized playback:** High precision time sync is disabled after upgrading; enable it and set a local NTP server under *High Precision Time Sync* on `/settings`.
 - **Breaking (MQTT):** `system.unixTimestamp` in `<topic>/status` is now in **milliseconds** (was seconds). Update the MQTT consumers (e.g. openHAB items, rules) that read it.
